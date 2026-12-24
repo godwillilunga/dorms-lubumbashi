@@ -1,4 +1,4 @@
-// Fonction Edge « decision » (déployée SANS vérification JWT) : sert la page /decision/ du site.
+// Fonction Edge « decision » (déployée AVEC vérification JWT : la page envoie la clé publique « anon ») : sert la page /decision/ du site.
 // Le gérant reçoit par e-mail un lien contenant le jeton secret d'UNE demande ; ce jeton permet seulement
 // de voir cette demande, puis de l'approuver ou de la refuser une seule fois. Il expire après 30 jours.
 //   POST { jeton, action: "voir" }                      -> détails + lits libres
@@ -14,7 +14,7 @@ function cors(req: Request): Record<string, string> {
   const o = req.headers.get("Origin") || "";
   if (!SITES.includes(o)) return {};
   return { "Access-Control-Allow-Origin": o, "Vary": "Origin", "Access-Control-Allow-Methods": "POST, OPTIONS",
-    "Access-Control-Allow-Headers": "content-type" };
+    "Access-Control-Allow-Headers": "authorization, content-type, apikey" };
 }
 
 Deno.serve(async (req) => {

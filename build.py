@@ -40,7 +40,7 @@ def main():
     # Page « decision » : lien reçu par e-mail pour approuver ou refuser une demande (non référencée)
     shutil.copytree(os.path.join(SRC, "decision"), os.path.join(OUT, "decision"))
     with open(os.path.join(OUT, "decision", "config.js"), "w", encoding="utf-8") as f:
-        f.write("window.DORMS_DECISION = " + json.dumps({"url": S["supabase_url"].rstrip("/")}) + ";\n")
+        f.write("window.DORMS_DECISION = " + json.dumps({"url": S["supabase_url"].rstrip("/"), "key": S["supabase_anon_key"]}) + ";\n")
 
     def empreinte(chemin):  # ?v=xxxx pour forcer la mise à jour du cache quand un fichier change
         with open(os.path.join(SRC, "static", chemin), "rb") as f:

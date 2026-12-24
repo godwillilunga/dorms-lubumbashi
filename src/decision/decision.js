@@ -14,7 +14,7 @@
 
   var appeler = function (corps) {
     corps.jeton = jeton;
-    return fetch(window.DORMS_DECISION.url + "/functions/v1/decision", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corps) })
+    return fetch(window.DORMS_DECISION.url + "/functions/v1/decision", { method: "POST", headers: { "Content-Type": "application/json", apikey: window.DORMS_DECISION.key, Authorization: "Bearer " + window.DORMS_DECISION.key }, body: JSON.stringify(corps) })
       .then(function (rep) { return rep.json().then(function (d) { if (!rep.ok) throw new Error(d.erreur || "SERVEUR"); return d; }); });
   };
   var texteErreur = function (err) { return ERREURS[err.message] || "La connexion a échoué. Réessayez dans un instant."; };
