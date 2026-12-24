@@ -4,6 +4,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="{{ csp }}">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>{{ p.titre }}</title>
 <meta name="description" content="{{ p.description }}">
 <link rel="canonical" href="{{ abs(page, lang) }}">
@@ -83,7 +85,7 @@
 
 <a class="whatsapp" href="{{ wa(t.ui.wa_message) }}" target="_blank" rel="noopener" aria-label="{{ t.ui.ecrire_wa }}">{{ m.wa_svg() }}WhatsApp</a>
 
-<script>window.DORMS = {{ config_js | safe }};</script>
+<script>{{ config_script | safe }}</script>
 <script src="{{ static('js/site.js') }}" defer></script>
 {% block scripts %}{% endblock %}
 </body>

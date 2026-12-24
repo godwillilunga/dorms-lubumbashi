@@ -28,6 +28,6 @@ try:
 except OSError:
     f1 = f2 = ImageFont.load_default()
 d.text((380, 500), "Dortoir meublé · Lubumbashi", font=f1, fill="white")
-d.text((380, 560), "Dès 80 $/mois · 15 $/nuit · +243 863 472 047", font=f2, fill=(233, 181, 38))
+d.text((380, 560), "Dès 80 $/mois · 15 $/nuit · dormslubumbashi.com", font=f2, fill=(233, 181, 38))
 og.save(os.path.join(OUT, "apercu.jpg"), quality=82, optimize=True, progressive=True)
 print(sorted(os.listdir(OUT)))

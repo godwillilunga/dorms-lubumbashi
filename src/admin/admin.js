@@ -344,7 +344,7 @@
   };
 
   var csv = function (nom, lignes) {
-    var txt = "﻿" + lignes.map(function (l) { return l.map(function (v) { v = v == null ? "" : String(v); return /[";\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(";"); }).join("\r\n");
+    var txt = "﻿" + lignes.map(function (l) { return l.map(function (v) { v = v == null ? "" : String(v); if (/^[=+\-@\t\r]/.test(v) && !/^[+-]?[\d\s().]+$/.test(v)) v = "'" + v; /* évite qu'Excel exécute un texte de client comme une formule */ return /[";\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(";"); }).join("\r\n");
     var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt], { type: "text/csv;charset=utf-8" }));
     a.download = nom + "-" + auj + ".csv"; document.body.appendChild(a); a.click(); a.remove();
   };

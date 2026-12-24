@@ -21,6 +21,10 @@ Deno.serve(async () => {
 
   let envoyes = 0;
   for (const r of data ?? []) {
+    // On « réserve » l'envoi d'abord : si la fonction est appelée deux fois en même temps, un seul e-mail part.
+    const { data: pris } = await sb.from("reservations").update({ notifie_le: new Date().toISOString() })
+      .eq("id", r.id).is("notifie_le", null).select("id");
+    if (!pris?.length) continue;
     let lit = "N'importe quel lit libre";
     if (r.lit_id) { const { data: l } = await sb.rpc("libelle_lit", { p_lit: r.lit_id }); if (l) lit = l; }
     const ref = "DL-" + String(r.id).padStart(4, "0");
@@ -34,16 +38,15 @@ Deno.serve(async () => {
     }</table><p style="margin:24px 0"><a href="https://dormslubumbashi.com/decision/?d=${r.jeton_decision}" style="background:#E9B526;color:#1F2630;padding:14px 22px;border-radius:8px;text-decoration:none;font-weight:bold">Approuver ou refuser</a></p><p style="color:#59636F">Ce lien permet de décider sans connexion : ne transférez pas cet e-mail.${
       Deno.env.get("ADMIN_URL") ? ` · <a href="${echap(Deno.env.get("ADMIN_URL"))}">Ouvrir l'admin</a>` : ""}</p>`;
 
-    const rep = await fetch("https://api.resend.com/emails", {
+    const rep: Response | null = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${cle}`, "Content-Type": "application/json" },
       body: JSON.stringify({ from: "The Dorms <notifications@dormslubumbashi.com>", to: [dest], subject: `Nouvelle demande ${ref} — ${r.nom}`, html }),
-    });
-    if (rep.ok) {
-      await sb.from("reservations").update({ notifie_le: new Date().toISOString() }).eq("id", r.id);
-      envoyes++;
-    } else {
-      console.error("Resend", rep.status, await rep.text());
+    }).catch((e) => { console.error("Resend", e); return null; });
+    if (rep?.ok) envoyes++;
+    else {
+      if (rep) console.error("Resend", rep.status, await rep.text());
+      await sb.from("reservations").update({ notifie_le: null }).eq("id", r.id);   // échec : on réessaiera à la prochaine demande
     }
   }
   return new Response(JSON.stringify({ envoyes }), { headers: { "Content-Type": "application/json" } });

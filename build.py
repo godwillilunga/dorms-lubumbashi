@@ -5,7 +5,7 @@
 
 Vous n'avez normalement pas besoin de lancer ce script : GitHub le fait tout seul à chaque modification.
 """
-import argparse, datetime, hashlib, json, os, shutil, urllib.parse
+import argparse, base64, datetime, hashlib, json, os, shutil, urllib.parse
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 
 ICI = os.path.dirname(os.path.abspath(__file__))
@@ -91,10 +91,18 @@ def main():
                       **{k: v for k, v in t["chambres_page"].items() if k.startswith("dispo")},
                       "detail_mois": t["prix_page"]["calc_detail_mois"], "detail_court": t["prix_page"]["calc_detail_court"], "detail_nuits": t["prix_page"]["calc_detail_nuits"]},
             }
+            # Politique de sécurité (CSP) : seuls nos fichiers, Supabase, Turnstile, YouTube et Google Maps sont autorisés.
+            config_script = "window.DORMS = " + json.dumps(config, ensure_ascii=False).replace("</", "<\\/") + ";"
+            sha = base64.b64encode(hashlib.sha256(config_script.encode("utf-8")).digest()).decode()
+            csp = ("default-src 'none'; script-src 'self' 'sha256-" + sha + "' https://challenges.cloudflare.com; "
+                   "style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; manifest-src 'self'; "
+                   "connect-src 'self' " + S["supabase_url"].rstrip("/") + " https://challenges.cloudflare.com; "
+                   "frame-src https://challenges.cloudflare.com https://www.youtube-nocookie.com https://maps.google.com https://www.google.com; "
+                   "form-action 'self'; base-uri 'none'; object-src 'none'")
             ctx = dict(s=S, t=t, autre=autre, lang=lang, page=cle, p=p, tailles=TAILLES, racine=racine,
                        url=url, static=static, abs=absolu, photo_alt=photo_alt, wa=wa,
                        annee=datetime.date.today().year,
-                       config_js=json.dumps(config, ensure_ascii=False).replace("</", "<\\/"),
+                       config_script=config_script, csp=csp,
                        jsonld=jsonld(S, t, lang, cle, absolu))
             html = env.get_template("pages/" + cle + ".html").render(**ctx)
             dossier = os.path.join(OUT, *cur.split("/")) if cur else OUT

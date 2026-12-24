@@ -185,7 +185,9 @@
     }).catch(function (err) {
       var pris = /LIT_PRIS|COMPLET|23P01/.test((err && (err.message + " " + err.code)) || "");
       var robot = /^TURNSTILE/.test((err && err.message) || "");
-      montrerErreur(pris ? T.erreur_pris : robot ? T.erreur_robot : T.erreur_reseau);
+      var code = (err && err.message) || "";
+      montrerErreur(pris ? T.erreur_pris : robot ? T.erreur_robot : /TROP_DE_DEMANDES/.test(code) ? T.erreur_trop :
+        /DATES_INVALIDES/.test(code) ? T.erreur_dates_serveur : /CHAMPS_MANQUANTS/.test(code) ? T.erreur_champs : T.erreur_reseau);
       if (pris) { dernier = ""; chargerLits(); }
     }).then(function () {
       btn.disabled = false; btn.textContent = T.envoyer;
