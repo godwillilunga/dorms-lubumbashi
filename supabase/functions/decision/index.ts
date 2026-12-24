@@ -1,5 +1,5 @@
 // Fonction Edge « decision » (déployée SANS vérification JWT) : sert la page /decision/ du site.
-// Le gérant reçoit par WhatsApp un lien contenant le jeton secret d'UNE demande ; ce jeton permet seulement
+// Le gérant reçoit par e-mail un lien contenant le jeton secret d'UNE demande ; ce jeton permet seulement
 // de voir cette demande, puis de l'approuver ou de la refuser une seule fois. Il expire après 30 jours.
 //   POST { jeton, action: "voir" }                      -> détails + lits libres
 //   POST { jeton, action: "approuver", lit, montant }   -> statut « approuvee »
@@ -15,14 +15,6 @@ function cors(req: Request): Record<string, string> {
   if (!SITES.includes(o)) return {};
   return { "Access-Control-Allow-Origin": o, "Vary": "Origin", "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Access-Control-Allow-Headers": "content-type" };
-}
-
-function numero(t: string) {
-  let tel = String(t).replace(/\D/g, "");
-  if (tel.startsWith("00")) tel = tel.slice(2);
-  if (tel.startsWith("0")) tel = "243" + tel.slice(1);
-  if (tel.length === 9) tel = "243" + tel;
-  return tel;
 }
 
 Deno.serve(async (req) => {
@@ -93,7 +85,7 @@ Deno.serve(async (req) => {
       ref, statut: r.statut, client: r.client, formule: r.formule, debut: r.debut, fin: r.fin, nom: r.nom, telephone: r.telephone,
       email: r.email, universite: r.universite, message: r.message, montant: r.montant, lit_id: r.lit_id, lit,
       lits: r.statut === "en_attente" ? await lits() : [],
-      wa: "https://wa.me/" + numero(r.telephone) + (message ? "?text=" + encodeURIComponent(message) : ""),
+      reponse: message,
     });
   } catch (e) {
     console.error(e);

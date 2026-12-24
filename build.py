@@ -37,7 +37,7 @@ def main():
         with open(os.path.join(OUT, "admin", "config.js"), "w", encoding="utf-8") as f:
             f.write("window.DORMS_ADMIN = " + json.dumps({"url": S["supabase_url"].rstrip("/"), "key": S["supabase_anon_key"]}) + ";\n")
 
-    # Page « decision » : lien reçu par WhatsApp pour approuver ou refuser une demande (non référencée)
+    # Page « decision » : lien reçu par e-mail pour approuver ou refuser une demande (non référencée)
     shutil.copytree(os.path.join(SRC, "decision"), os.path.join(OUT, "decision"))
     with open(os.path.join(OUT, "decision", "config.js"), "w", encoding="utf-8") as f:
         f.write("window.DORMS_DECISION = " + json.dumps({"url": S["supabase_url"].rstrip("/")}) + ";\n")

@@ -1,4 +1,4 @@
-/* Page ouverte depuis l'alerte WhatsApp du gérant : approuver ou refuser UNE demande (jeton secret dans ?d=…). */
+/* Page ouverte depuis l'e-mail d'alerte du gérant : approuver ou refuser UNE demande (jeton secret dans ?d=…). */
 (function () {
   "use strict";
   var vue = document.getElementById("vue"), jeton = new URLSearchParams(location.search).get("d") || "", R = null;
@@ -36,11 +36,13 @@
           '</select></div><div class="champ"><label for="montant">Montant total ($)</label><input id="montant" type="number" min="0" step="0.01" inputmode="decimal" required value="' + e(R.montant == null ? "" : +R.montant) + '"></div>' +
           '<button class="btn btn-or" type="submit">Approuver</button></form>';
       } else h += '<p class="info">Aucun lit de ce type n\'est libre sur toute la période.</p>';
-      h += '<button class="btn btn-ligne" type="button" id="non">Refuser</button><p class="petit">Le client n\'est pas prévenu automatiquement : après votre choix, un bouton WhatsApp prépare le message.</p>';
+      h += '<button class="btn btn-ligne" type="button" id="non">Refuser</button><p class="petit">Le client n\'est pas prévenu automatiquement : après votre choix, le message à lui envoyer est préparé.</p>';
     } else {
       if (R.statut === "approuvee" || R.statut === "refusee")
         h += "<p>" + (R.statut === "approuvee" ? "Le lit est bloqué sur ces dates. Envoyez maintenant les instructions de paiement au client." : "La demande est refusée. Vous pouvez prévenir le client.") + "</p>";
-      h += '<a class="btn btn-wa" target="_blank" rel="noopener noreferrer" href="' + e(R.wa) + '">Écrire au client sur WhatsApp</a>';
+      if (R.reponse)
+        h += '<div class="champ"><label for="rep">Message pour le client (' + e(R.telephone) + ')</label><textarea id="rep" rows="9" readonly>' + e(R.reponse) + '</textarea></div>' +
+          '<button class="btn btn-or" type="button" id="copier">Copier le message</button><p class="petit">Le client voit le numéro depuis lequel vous écrivez : envoyez ce message depuis le téléphone du gérant.</p>';
     }
     h += '<p class="alerte" role="alert" id="err"' + (note ? "" : " hidden") + ">" + e(note || "") + '</p><p class="petit"><a href="../admin/">Ouvrir l\'espace admin</a></p>';
     vue.innerHTML = h;
@@ -51,6 +53,12 @@
         // On relit la demande : elle a pu être traitée ailleurs, ou le lit pris entre-temps.
         appeler({ action: "voir" }).then(function (d) { R = d; afficher(texteErreur(err)); }).catch(function () { afficher(texteErreur(err)); });
       });
+    };
+    var copier = document.getElementById("copier");
+    if (copier) copier.onclick = function () {
+      var z = document.getElementById("rep"), fait = function () { copier.textContent = "Message copié"; };
+      var manuel = function () { z.focus(); z.select(); if (document.execCommand("copy")) fait(); };
+      if (navigator.clipboard) navigator.clipboard.writeText(z.value).then(fait, manuel); else manuel();
     };
     var ok = document.getElementById("ok"), non = document.getElementById("non");
     if (ok) ok.onsubmit = function (ev) {

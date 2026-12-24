@@ -262,17 +262,9 @@ drop trigger if exists reservations_notifier on reservations;
 create trigger reservations_notifier after insert on reservations
   for each row when (new.source = 'site') execute function appeler_notifier();
 
--- ---------- Alerte WhatsApp + page « decision » (approuver / refuser sans ouvrir l'admin) ----------
--- jeton_decision : partie secrète du lien envoyé au gérant ; notifie_wa_le : alerte WhatsApp déjà envoyée.
--- Le numéro qui reçoit l'alerte est dans reglages.whatsapp_alerte (chiffres seuls, ex. 243…) : ne pas l'écrire ici, le dépôt est public.
-do $$ begin
-  if not exists (select 1 from information_schema.columns
-                 where table_schema = 'public' and table_name = 'reservations' and column_name = 'jeton_decision') then
-    alter table reservations add column jeton_decision uuid not null default gen_random_uuid();
-    alter table reservations add column notifie_wa_le timestamptz;
-    update reservations set notifie_wa_le = now();   -- pas d'alerte pour les anciennes demandes
-  end if;
-end $$;
+-- ---------- Page « decision » (approuver / refuser depuis l'e-mail, sans ouvrir l'admin) ----------
+-- jeton_decision : partie secrète du lien envoyé par e-mail au gérant pour chaque demande.
+alter table reservations add column if not exists jeton_decision uuid not null default gen_random_uuid();
 create unique index if not exists reservations_jeton_decision on reservations (jeton_decision);
 grant execute on function lits_libres(date, date, text) to service_role;
 
