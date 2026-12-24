@@ -37,6 +37,11 @@ def main():
         with open(os.path.join(OUT, "admin", "config.js"), "w", encoding="utf-8") as f:
             f.write("window.DORMS_ADMIN = " + json.dumps({"url": S["supabase_url"].rstrip("/"), "key": S["supabase_anon_key"]}) + ";\n")
 
+    # Page « decision » : lien reçu par WhatsApp pour approuver ou refuser une demande (non référencée)
+    shutil.copytree(os.path.join(SRC, "decision"), os.path.join(OUT, "decision"))
+    with open(os.path.join(OUT, "decision", "config.js"), "w", encoding="utf-8") as f:
+        f.write("window.DORMS_DECISION = " + json.dumps({"url": S["supabase_url"].rstrip("/")}) + ";\n")
+
     def empreinte(chemin):  # ?v=xxxx pour forcer la mise à jour du cache quand un fichier change
         with open(os.path.join(SRC, "static", chemin), "rb") as f:
             return hashlib.md5(f.read()).hexdigest()[:8]
@@ -109,7 +114,7 @@ def main():
         lignes.append(f"<url><loc>{u}</loc>{alt}<lastmod>{auj}</lastmod><priority>{prio}</priority></url>")
     lignes.append("</urlset>")
     ecrire("sitemap.xml", "\n".join(lignes))
-    ecrire("robots.txt", f"User-agent: *\nAllow: /\nDisallow: /admin/\n\nSitemap: {S['url']}/sitemap.xml\n")
+    ecrire("robots.txt", f"User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /decision/\n\nSitemap: {S['url']}/sitemap.xml\n")
     ecrire(".nojekyll", "")
     ecrire("site.webmanifest", json.dumps({
         "name": S["nom"], "short_name": "The Dorms", "start_url": "./", "display": "browser",
