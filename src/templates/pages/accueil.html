@@ -48,6 +48,7 @@
     {% if futurs %}
     <div class="bientot">
       <strong>{{ a.bientot_titre }}</strong>
+      <span>{{ a.bientot_date }}</span>
       {% for ty in futurs %}<span>{{ t.types[ty.id].nom }} <b>{{ m.usd(ty.mois) }}</b> {{ t.ui.par_mois }}</span>{% endfor %}
     </div>
     {% endif %}
